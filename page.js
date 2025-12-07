@@ -460,3 +460,34 @@ function speakText(text) {
 }
 
 console.log("JavaScript loaded successfully");
+startScanBtn.addEventListener('click', function () {
+
+    // PERMANENTLY disable scan button on first click
+    startScanBtn.disabled = true;
+    startScanBtn.style.opacity = "0.5";
+    startScanBtn.style.cursor = "not-allowed";
+    startScanBtn.textContent = "SCANNING";
+
+    // reset animation
+    sourceImg.style.animation = 'none';
+    detectorImg.style.animation = 'none';
+    void sourceImg.offsetWidth;
+    void detectorImg.offsetWidth;
+
+    // infinite animation
+    sourceImg.style.animation =
+        'moveUpDown 5s linear infinite alternate, moveUpDownZeroToDown 5s linear infinite alternate';
+
+    detectorImg.style.animation =
+        'oppMoveUpDown 5s linear infinite alternate, oppMoveUpDownZeroToDown 5s linear infinite alternate';
+
+    console.log("Scan started — Button permanently disabled!");
+
+    // stop animation after scan completes
+    setTimeout(() => {
+        sourceImg.style.animation = 'none';
+        detectorImg.style.animation = 'none';
+        startScanBtn.textContent = "DONE"; // Optional text
+        console.log("Animation stopped!");
+    }, 10000); // same time you added
+});
