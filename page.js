@@ -65,10 +65,14 @@ const standbyRadio = document.getElementById('standbyRadio');
 const startAngleInput = document.getElementById('startAngle');
 const endAngleInput = document.getElementById('endAngle');
 const stepsizeSelect = document.getElementById('stepsize');
-const scanrateSelect = document.getElementById('scanrate'); // Fixed: Changed from 'rate' to 'scanrate'
+const scanrateSelect = document.getElementById('scanrate');
 const startScan = document.getElementById('startScan');
 const sampleImage = document.getElementById('sample');
 const scanTimeDisplay = document.getElementById('scanTimeDisplay');
+
+// Source & detector images for animation
+const sourceImg = document.getElementById('source');
+const detectorImg = document.getElementById('detector');
 
 // ===== INSTRUCTION ELEMENTS =====
 const p1 = document.getElementById('p1');
@@ -88,19 +92,21 @@ const maxCount = 50;
 let kVInterval, mAInterval;
 
 // ===== INITIALIZE =====
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     console.log("XRD Simulator Initialized");
-    
+
     // Initialize counters
-    document.getElementById('counter-box-1').innerText = '0';
-    document.getElementById('counter-box-2').innerText = '0';
-    
+    const cb1 = document.getElementById('counter-box-1');
+    const cb2 = document.getElementById('counter-box-2');
+    if (cb1) cb1.innerText = '0';
+    if (cb2) cb2.innerText = '0';
+
     // Setup initial state
     setupInitialState();
-    
+
     // Setup event listeners
     setupEventListeners();
-    
+
     console.log("Elements found:", {
         scanrateSelect: scanrateSelect,
         startScan: startScan,
@@ -108,21 +114,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-document.getElementById("startScan").disabled = false;
-
-  document.getElementById("startScan").addEventListener("click", function () {
-    this.textContent = "CLICKED";   // Change button text
-    this.style.backgroundColor = "darkgreen"; // Optional: change color on click
-  });
-
 function setupInitialState() {
     // Disable all controls initially
     disableAllControls();
-    
+
     // Set default values
     startAngleInput.value = '5';
     endAngleInput.value = '80';
-    
+
     // Update scan time display
     updateScanTime();
 }
@@ -132,15 +131,15 @@ function disableAllControls() {
     radio1.disabled = true;
     radio2.disabled = true;
     radio2.checked = true;
-    
+
     // Door controls
     openButton.disabled = true;
     closeButton.disabled = true;
-    
+
     // X-Ray controls
     standbyRadio.disabled = true;
     standbyRadio.checked = false;
-    
+
     // Scan controls
     startAngleInput.disabled = true;
     endAngleInput.disabled = true;
@@ -152,24 +151,24 @@ function disableAllControls() {
 // ===== EVENT LISTENERS SETUP =====
 function setupEventListeners() {
     console.log("Setting up event listeners");
-    
+
     // Door control
-    openButton.addEventListener('click', function() {
+    openButton.addEventListener('click', function () {
         console.log("Opening door");
         leftDoor.classList.add('opened');
         rightDoor.classList.add('opened');
-        
+
         // Show sample after delay
-        setTimeout(function() {
+        setTimeout(function () {
             sampleImage.style.display = "block";
         }, 500);
-        
+
         // Enable close button
         closeButton.disabled = false;
-        
+
         // Enable standby radio button
         standbyRadio.disabled = false;
-        
+
         // Update instruction
         if (p3.style.display === 'block') {
             p3.style.display = 'none';
@@ -177,12 +176,12 @@ function setupEventListeners() {
             speakText('Now please close the door');
         }
     });
-    
-    closeButton.addEventListener('click', function() {
+
+    closeButton.addEventListener('click', function () {
         console.log("Closing door");
         leftDoor.classList.remove('opened');
         rightDoor.classList.remove('opened');
-        
+
         // Update instruction
         if (p4.style.display === 'block') {
             p4.style.display = 'none';
@@ -190,47 +189,47 @@ function setupEventListeners() {
             speakText('Now please check the standby on button');
         }
     });
-    
-    // Standby radio event - THIS IS CRITICAL
-    standbyRadio.addEventListener('change', function() {
+
+    // Standby radio event
+    standbyRadio.addEventListener('change', function () {
         console.log("Standby radio changed, checked:", this.checked);
-        
+
         if (this.checked) {
             console.log("Standby ON - enabling all scan controls");
             startCounters();
-            
+
             // ENABLE ALL SCAN CONTROLS
             startAngleInput.disabled = false;
             endAngleInput.disabled = false;
             stepsizeSelect.disabled = false;
-            scanrateSelect.disabled = false;  // This enables the scan rate select
+            scanrateSelect.disabled = false;
             startScan.disabled = false;
-            
+
             // Set default scan rate
             scanrateSelect.value = '0.08';
-            
+
             // Add event listeners for scan controls
             startAngleInput.addEventListener('input', handleAngleInput);
             endAngleInput.addEventListener('input', handleAngleInput);
             stepsizeSelect.addEventListener('change', handleStepSizeChange);
             scanrateSelect.addEventListener('change', handleScanRateChange);
-            
+
             // Update scan time initially
             updateScanTime();
-            
+
             // Update instruction
             if (p5.style.display === 'block') {
                 p5.style.display = 'none';
                 p6.style.display = 'block';
                 speakText('Now please set start and end angle');
             }
-            
+
             console.log("Scan controls enabled. Scanrate select disabled:", scanrateSelect.disabled);
         }
     });
-    
+
     // Start scan button
-    startScan.addEventListener('click', function() {
+    startScan.addEventListener('click', function () {
         console.log("Start scan button clicked");
         startSimulation();
     });
@@ -241,14 +240,14 @@ function enableRadios() {
     const dropdown = document.getElementById("options");
     const radio1 = document.getElementById("radio1");
     const radio2 = document.getElementById("radio2");
-    
+
     console.log("Specimen selected:", dropdown.value);
-    
+
     if (dropdown.value !== "") {
         radio1.disabled = false;
         radio2.disabled = false;
         radio2.checked = true;
-        
+
         // Update instruction
         p1.style.display = 'none';
         p2.style.display = 'block';
@@ -262,11 +261,11 @@ function enableRadios() {
 function enabledoor() {
     const openButton = document.getElementById('openButton');
     const radio1 = document.getElementById("radio1");
-    
+
     if (radio1.checked) {
         console.log("Power ON - enabling door");
         openButton.disabled = false;
-        
+
         // Update instruction
         if (p2.style.display === 'block') {
             p2.style.display = 'none';
@@ -282,7 +281,7 @@ function enabledoor() {
 function handleAngleInput() {
     console.log("Angle input changed");
     updateScanTime();
-    
+
     // Check if both angles are set
     if (startAngleInput.value && endAngleInput.value && p6.style.display === 'block') {
         p6.style.display = 'none';
@@ -303,7 +302,7 @@ function handleStepSizeChange() {
 function handleScanRateChange() {
     console.log("Scan rate changed to:", scanrateSelect.value);
     updateScanTime();
-    
+
     if (p8.style.display === 'block') {
         p8.style.display = 'none';
         p9.style.display = 'block';
@@ -315,35 +314,35 @@ function updateScanTime() {
     const startAngle = parseFloat(startAngleInput.value) || 5;
     const endAngle = parseFloat(endAngleInput.value) || 80;
     const scanRate = parseFloat(scanrateSelect.value) || 0.08;
-    
+
     console.log("Updating scan time. Start:", startAngle, "End:", endAngle, "Rate:", scanRate);
-    
+
     if (startAngle >= endAngle) {
         scanTimeDisplay.textContent = "Invalid";
         return;
     }
-    
+
     const scanTime = (endAngle - startAngle) / scanRate;
     scanTimeDisplay.textContent = scanTime.toFixed(2) + ' sec';
-    
+
     console.log("Scan time calculated:", scanTime.toFixed(2), "seconds");
 }
 
 function startCounters() {
     console.log("Starting counters");
-    
+
     // Clear any existing intervals
     clearInterval(kVInterval);
     clearInterval(mAInterval);
-    
+
     // Reset counters
     count1 = 0;
     count2 = 0;
     document.getElementById('counter-box-1').innerText = '0';
     document.getElementById('counter-box-2').innerText = '0';
-    
+
     // Start kV counter
-    kVInterval = setInterval(function() {
+    kVInterval = setInterval(function () {
         if (count1 < maxCount) {
             count1++;
             document.getElementById('counter-box-1').innerText = count1;
@@ -351,9 +350,9 @@ function startCounters() {
             clearInterval(kVInterval);
         }
     }, 100);
-    
+
     // Start mA counter
-    mAInterval = setInterval(function() {
+    mAInterval = setInterval(function () {
         if (count2 < maxCount) {
             count2++;
             document.getElementById('counter-box-2').innerText = count2;
@@ -365,54 +364,94 @@ function startCounters() {
 
 function startSimulation() {
     console.log("Starting simulation");
-    
+
     // Validation
     if (!options.value) {
         alert("Please select a specimen first!");
         return;
     }
-    
+
     if (!standbyRadio.checked) {
         alert("Please turn on standby first!");
         return;
     }
-    
+
     const startAngle = parseFloat(startAngleInput.value) || 5;
     const endAngle = parseFloat(endAngleInput.value) || 80;
-    
+
     if (startAngle >= endAngle) {
         alert("Start angle must be less than end angle!");
         return;
     }
-    
+
     // Update instruction
     if (p9.style.display === 'block') {
         p9.style.display = 'none';
     }
-    
+
     // Get specimen
     const specimen = options.value;
-    
+
+    // Disable button during scan
+    startScan.disabled = true;
+    startScan.style.opacity = "0.5";
+    startScan.style.cursor = "not-allowed";
+    startScan.textContent = "SCANNING";
+
+    // Animate source & detector
+    animateSourceAndDetector();
+
     // Show loading message
     speakText('Scan in progress. Please wait.');
-    
-    // Simulate scan delay
-    setTimeout(function() {
+
+    // Simulate scan delay (match animation length if you want)
+    setTimeout(function () {
         // Show graph
         showGraph();
-        
+
         // Calculate results
         calculateResults(specimen);
-        
+
         speakText('Scan complete. XRD pattern generated.');
-    }, 2000);
+
+        startScan.textContent = "DONE";
+    }, 5000);
+}
+
+// Animate source & detector heads
+function animateSourceAndDetector() {
+    if (!sourceImg || !detectorImg) {
+        console.warn("Source or detector image element not found");
+        return;
+    }
+
+    // Reset animation
+    sourceImg.style.animation = 'none';
+    detectorImg.style.animation = 'none';
+
+    // Force reflow
+    void sourceImg.offsetWidth;
+    void detectorImg.offsetWidth;
+
+    // Apply animation (keyframes must be defined in CSS: moveUpDown, oppMoveUpDown)
+    sourceImg.style.animation = 'moveUpDown 5s linear 1';
+    detectorImg.style.animation = 'oppMoveUpDown 5s linear 1';
+
+    console.log("Source & Detector animation started");
+
+    // Stop animation after 5s
+    setTimeout(() => {
+        sourceImg.style.animation = 'none';
+        detectorImg.style.animation = 'none';
+        console.log("Source & Detector animation stopped");
+    }, 5000);
 }
 
 function showGraph() {
     console.log("Showing graph");
-    
+
     const graphImg = document.getElementById('graph');
-    
+
     if (graphImg) {
         graphImg.style.display = 'block';
         console.log("Graph displayed");
@@ -424,21 +463,21 @@ function showGraph() {
 function calculateResults(specimen) {
     const data = xrdData[specimen];
     if (!data || !data.peaks || data.peaks.length === 0) return;
-    
+
     // Calculate crystallite size using Scherrer equation
     const lambda = 1.5406;
     const K = 0.9;
-    
+
     const peak = data.peaks[0];
     const theta = (peak.angle / 2) * (Math.PI / 180);
     const beta = peak.fwhm * (Math.PI / 180);
     const D = (K * lambda) / (beta * Math.cos(theta));
-    
+
     // Display results
     const resultsDiv = document.getElementById('results');
     const peakPositionsSpan = document.getElementById('peakPositions');
     const crystalliteSizeSpan = document.getElementById('crystalliteSize');
-    
+
     if (resultsDiv && peakPositionsSpan && crystalliteSizeSpan) {
         peakPositionsSpan.textContent = data.peaks.map(p => p.angle.toFixed(1) + '°').join(', ');
         crystalliteSizeSpan.textContent = D.toFixed(2);
@@ -453,41 +492,10 @@ function speakText(text) {
     if (synth.speaking) {
         synth.cancel();
     }
-    
+
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.9;
     synth.speak(utterance);
 }
 
 console.log("JavaScript loaded successfully");
-startScanBtn.addEventListener('click', function () {
-
-    // PERMANENTLY disable scan button on first click
-    startScanBtn.disabled = true;
-    startScanBtn.style.opacity = "0.5";
-    startScanBtn.style.cursor = "not-allowed";
-    startScanBtn.textContent = "SCANNING";
-
-    // reset animation
-    sourceImg.style.animation = 'none';
-    detectorImg.style.animation = 'none';
-    void sourceImg.offsetWidth;
-    void detectorImg.offsetWidth;
-
-    // infinite animation
-    sourceImg.style.animation =
-        'moveUpDown 5s linear infinite alternate, moveUpDownZeroToDown 5s linear infinite alternate';
-
-    detectorImg.style.animation =
-        'oppMoveUpDown 5s linear infinite alternate, oppMoveUpDownZeroToDown 5s linear infinite alternate';
-
-    console.log("Scan started — Button permanently disabled!");
-
-    // stop animation after scan completes
-    setTimeout(() => {
-        sourceImg.style.animation = 'none';
-        detectorImg.style.animation = 'none';
-        startScanBtn.textContent = "DONE"; // Optional text
-        console.log("Animation stopped!");
-    }, 10000); // same time you added
-});

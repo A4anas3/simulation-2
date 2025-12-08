@@ -354,4 +354,33 @@ input:disabled, select:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
-/* Source (left side) */ #source { animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: 1; } /* Detector (right side) */ #detector { animation-duration: 5s; animation-timing-function: linear; animation-iteration-count: 1; } /* Source goes up & tilts */ @keyframes moveUpDown { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-15px) rotate(25deg); } 100% { transform: translateY(-30px) rotate(25deg); } } /* Source comes back to centre */ @keyframes moveUpDownZeroToDown { 0% { transform: translateY(-30px) rotate(25deg); } 50% { transform: translateY(-15px) rotate(10deg); } 100% { transform: translateY(0px) rotate(0deg); } } /* Detector moves opposite direction */ @keyframes oppMoveUpDown { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-15deg); } 100% { transform: translateY(-20px) rotate(-15deg); } } /* Detector returns to centre */ @keyframes oppMoveUpDownZeroToDown { 0% { transform: translateY(-20px) rotate(-15deg); } 50% { transform: translateY(-10px) rotate(-5deg); } 100% { transform: translateY(0px) rotate(0deg); }}
+
+/* ========= XRD Source & Detector Animation ======== */
+
+/* Source (left head) */
+#source {
+    position: absolute;
+    z-index: 5;
+    animation-timing-function: linear;
+}
+
+/* Detector (right head) */
+#detector {
+    position: absolute;
+    z-index: 5;
+    animation-timing-function: linear;
+}
+
+/* Source animation — moves up & tilts */
+@keyframes moveUpDown {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(25deg); }
+    100% { transform: translateY(-30px) rotate(25deg); }
+}
+
+/* Detector animation — moves up & tilts opposite */
+@keyframes oppMoveUpDown {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(-15deg); }
+    100% { transform: translateY(-20px) rotate(-15deg); }
+}

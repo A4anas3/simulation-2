@@ -112,19 +112,24 @@
                 </div>
             </div>
         </div>
+<div class="box2 box" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+    <div id="gate">
+        <div class="door left-door" id="leftDoor"></div>
+        <div class="door right-door" id="rightDoor"></div>
+    </div>
+    <div class="machine" style="position: relative;">
+        <img src="xrd machine.png" alt="XRD Machine" height="100%" width="100%">
+        
+        <!-- Source (left head) -->
+        <img src="source.png" id="source" class="overlay-image2" alt="Source">
+        
+        <!-- Detector (right head) -->
+        <img src="Detector.png" id="detector" class="overlay-image1" alt="Detector">
 
-        <div class="box2 box" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-            <div id="gate">
-                <div class="door left-door" id="leftDoor"></div>
-                <div class="door right-door" id="rightDoor"></div>
-            </div>
-            <div class="machine" style="position: relative;">
-                <img src="xrd machine.png" alt="XRD Machine" height="100%" width="100%">
-                <img src="Detector.png" class="overlay-image1">
-                <img src="source.png" class="overlay-image2" alt="Overlay Image 2">
-                <img src="sample.png" class="overlay-image3" id="sample" alt="Overlay Image 3" style="display: none;">
-            </div>
-        </div>
+        <img src="sample.png" class="overlay-image3" id="sample" alt="Sample" style="display: none;">
+    </div>
+</div>
+
 
         <div class="box3 box">
             <img class="graph" src="graph.png" id="graph" style="height: 70%; width:98%; display: none;">
